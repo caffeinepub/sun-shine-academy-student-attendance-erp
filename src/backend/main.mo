@@ -5,15 +5,17 @@ import Text "mo:core/Text";
 import Time "mo:core/Time";
 import Order "mo:core/Order";
 import Runtime "mo:core/Runtime";
-import Migration "migration";
+
 import List "mo:core/List";
 import Principal "mo:core/Principal";
 import MixinAuthorization "authorization/MixinAuthorization";
 import Iter "mo:core/Iter";
 import AccessControl "authorization/access-control";
 
+
 // Use migration module for data transformation on upgrades
-(with migration = Migration.run)
+
+
 actor {
   public type UserType = {
     #admin;
@@ -155,7 +157,7 @@ actor {
 
   let userProfiles = Map.empty<Principal, UserProfile>();
   let schoolClass = Map.empty<Text, SchoolClass>();
-  let students = Map.empty<Nat, Student>();
+  let students = Map.empty<Text, Map.Map<Text, Map.Map<Nat, Student>>>();
   let attendanceRecords = Map.empty<AttendanceKey, AttendanceRecord>();
   var nextBulkMessageTemplateId = 1;
 
@@ -310,14 +312,87 @@ actor {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can modify student records");
     };
-    students.add(student.rollNumber, student);
+
+    let classMap = switch (students.get(student.className)) {
+      case (?existingClassMap) { existingClassMap };
+      case (null) {
+        let newClassMap = Map.empty<Text, Map.Map<Nat, Student>>();
+        students.add(student.className, newClassMap);
+        newClassMap;
+      };
+    };
+
+    let sectionMap = switch (classMap.get(student.section)) {
+      case (?existingSectionMap) { existingSectionMap };
+      case (null) {
+        let newSectionMap = Map.empty<Nat, Student>();
+        classMap.add(student.section, newSectionMap);
+        newSectionMap;
+      };
+    };
+
+    sectionMap.add(student.rollNumber, student);
+
+    // Persist updated maps
+    classMap.add(student.section, sectionMap);
+    students.add(student.className, classMap);
+  };
+
+  public shared ({ caller }) func deleteStudent(
+    className : Text,
+    section : Section,
+    rollNumber : Nat,
+  ) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can delete student records");
+    };
+
+    // Remove student from students map
+    switch (students.get(className)) {
+      case (?classMap) {
+        switch (classMap.get(section)) {
+          case (?sectionMap) {
+            sectionMap.remove(rollNumber);
+            classMap.add(section, sectionMap);
+            students.add(className, classMap);
+          };
+          case (null) {
+            // Student not found, nothing to do
+          };
+        };
+      };
+      case (null) {
+        // Class not found, nothing to do
+      };
+    };
+
+    // Remove all attendance records for this student
+    let keysToRemove = attendanceRecords.keys().toArray().filter(
+      func(key : AttendanceKey) : Bool {
+        key.className == className and key.section == section and key.studentRollNumber == rollNumber
+      }
+    );
+
+    keysToRemove.forEach(
+      func(key) {
+        attendanceRecords.remove(key);
+      }
+    );
   };
 
   public query ({ caller }) func listStudents() : async [StudentView] {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can view students");
     };
-    students.values().toArray().sort(Student.compareByClassAndSection).map(func(student) { Student.toStudentView(student) });
+    students.values().toArray().map(
+      func(classMap) {
+        classMap.values().toArray().map(
+          func(sectionMap) {
+            sectionMap.values().toArray();
+          }
+        ).flatten();
+      }
+    ).flatten().sort(Student.compareByClassAndSection).map(func(student) { Student.toStudentView(student) });
   };
 
   public query ({ caller }) func searchStudentsByClassAndSection(className : Text, section : Section) : async [StudentView] {
@@ -325,11 +400,101 @@ actor {
       Runtime.trap("Unauthorized: Only users can search for students");
     };
 
-    students.values().toArray().filter(
-      func(student) {
-        student.className == className and student.section == section
-      }
-    ).map(func(student) { Student.toStudentView(student) });
+    let foundClassMap = students.get(className);
+    switch (foundClassMap) {
+      case (?classMap) {
+        let foundSectionMap = classMap.get(section);
+        switch (foundSectionMap) {
+          case (?sectionMap) {
+            sectionMap.values().toArray().map(func(student) { student : StudentView });
+          };
+          case (null) {
+            [];
+          };
+        };
+      };
+      case (null) {
+        [];
+      };
+    };
+  };
+
+  public type SectionMapping = {
+    sourceSection : Section;
+    targetSection : Section;
+  };
+
+  public shared ({ caller }) func promoteStudents(
+    sourceClassName : Text,
+    targetClassName : Text,
+    sectionMappings : [SectionMapping],
+  ) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can promote students");
+    };
+
+    // Get source class map
+    switch (students.get(sourceClassName)) {
+      case (?sourceClassMap) {
+        // Process each section mapping
+        sectionMappings.forEach(
+          func(mapping : SectionMapping) {
+            switch (sourceClassMap.get(mapping.sourceSection)) {
+              case (?sourceSectionMap) {
+                // Get or create target class map
+                let targetClassMap = switch (students.get(targetClassName)) {
+                  case (?existingTargetClassMap) { existingTargetClassMap };
+                  case (null) {
+                    let newTargetClassMap = Map.empty<Text, Map.Map<Nat, Student>>();
+                    students.add(targetClassName, newTargetClassMap);
+                    newTargetClassMap;
+                  };
+                };
+
+                // Get or create target section map
+                let targetSectionMap = switch (targetClassMap.get(mapping.targetSection)) {
+                  case (?existingTargetSectionMap) { existingTargetSectionMap };
+                  case (null) {
+                    let newTargetSectionMap = Map.empty<Nat, Student>();
+                    targetClassMap.add(mapping.targetSection, newTargetSectionMap);
+                    newTargetSectionMap;
+                  };
+                };
+
+                // Promote each student
+                sourceSectionMap.values().forEach(
+                  func(student : Student) {
+                    let promotedStudent = {
+                      student with
+                      className = targetClassName;
+                      section = mapping.targetSection;
+                    };
+                    targetSectionMap.add(student.rollNumber, promotedStudent);
+                  }
+                );
+
+                // Persist target maps
+                targetClassMap.add(mapping.targetSection, targetSectionMap);
+                students.add(targetClassName, targetClassMap);
+
+                // Clear source section
+                sourceSectionMap.clear();
+                sourceClassMap.add(mapping.sourceSection, sourceSectionMap);
+              };
+              case (null) {
+                // Source section not found, skip
+              };
+            };
+          }
+        );
+
+        // Persist source class map
+        students.add(sourceClassName, sourceClassMap);
+      };
+      case (null) {
+        Runtime.trap("Source class not found");
+      };
+    };
   };
 
   public shared ({ caller }) func markAttendance(
@@ -381,6 +546,14 @@ actor {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can view students");
     };
-    students.values().toArray().map(func(student) { Student.toStudentView(student) });
+    students.values().toArray().map(
+      func(classMap) {
+        classMap.values().toArray().map(
+          func(sectionMap) {
+            sectionMap.values().toArray();
+          }
+        ).flatten();
+      }
+    ).flatten().map(func(student) { student : StudentView });
   };
 };

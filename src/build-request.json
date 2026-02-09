@@ -1,110 +1,94 @@
 {
   "kind": "build_request",
-  "title": "Add bulk WhatsApp messaging + template system, and make backend state upgrade-stable (draft data persists across redeploys)",
+  "title": "Fix Dashboard → Students crash (Minified React error #301) after CSV import",
   "priority": "high",
   "requirements": [
     {
-      "id": "REQ-15",
-      "text": "Add a Bulk WhatsApp messaging feature that supports (1) sending one common message to all parents and (2) opening per-student WhatsApp messages sequentially, and make both options available from the Attendance screen and the Students list screen.",
+      "id": "REQ-26",
+      "text": "Fix the production crash that happens when navigating Dashboard → Students (route: /students) after students have been created via CSV import, which currently shows “Something went wrong! Minified React error #301” and prevents the Students page from opening.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-1"
+          "recent-messages"
         ],
         "quotes": [
-          "1 ek hi massage sab parents ko ho\nAur har student ka alag alag message ek hi sequence main bhi open ho\n2 dono jagah"
+          "Kya kiya isme student vala option nahi khul Raha hai",
+          "Isme minified react error #301 kyu aa raha hai",
+          "Dashboard se",
+          "Something went wrong!\nHide Error\nMinified React error #301; visit https://react.dev/errors/301 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+          "Build start karo"
         ]
       },
       "acceptanceCriteria": [
-        "On AttendancePage (via AttendanceRoster) there is a clear Bulk WhatsApp entry point that is available when a class/section roster is visible.",
-        "On StudentsPage there is a clear Bulk WhatsApp entry point that applies to the currently filtered student list (e.g., by class/search).",
-        "Bulk mode includes an option to send a single common message to all parents (see REQ-16 for message/template handling).",
-        "Bulk mode includes an option to open per-student messages in a sequence, starting from the first eligible student and allowing the user to proceed student-by-student until completion.",
-        "Students with missing/invalid parent mobile numbers are automatically skipped and are shown in a summary (count and optionally list) so the user knows who was excluded.",
-        "The feature uses WhatsApp deep links (wa.me) consistent with the existing single-student share behavior."
+        "From the Dashboard, clicking the Students quick-action card successfully navigates to /students without crashing in a production (minified) build.",
+        "The Students page renders correctly when at least one student exists that was added via the CSV import flow.",
+        "The fix does not break navigation to other pages (Attendance, Reports, Classes/Sections)."
       ]
     },
     {
-      "id": "REQ-16",
-      "text": "Implement a bulk-message template system for WhatsApp so the user can create/edit/select a template for bulk messaging; the system must support a template for the common message and a template for per-student messages, and the user can modify templates without code changes.",
-      "target": "both",
-      "source": {
-        "messageIds": [
-          "msg-1"
-        ],
-        "quotes": [
-          "3 bulk ke liye alag vo template main khud add karuga bas tum template jod dena"
-        ]
-      },
-      "acceptanceCriteria": [
-        "A UI exists to manage bulk WhatsApp templates (at minimum: create a new template, edit an existing template, select an active template, and delete a template with confirmation).",
-        "There are two template categories/types available: (a) Common message (one message for all) and (b) Per-student message (used in the sequential flow).",
-        "Templates support placeholder variables, documented in the UI, and the system correctly substitutes them when generating messages. Minimum placeholders to support: {studentName}, {rollNumber}, {className}, {section}. (If date/status are available in context, also support {date} and {status}.)",
-        "Templates are persisted per logged-in user in the backend so they are available on any device after login.",
-        "If the user has no templates yet, the UI shows at least one sensible default template for each type that the user can edit.",
-        "All new user-facing strings introduced for bulk messaging/template management are added to the existing i18n maps (English and Hindi) and referenced via translation keys in UI components."
-      ]
-    },
-    {
-      "id": "REQ-17",
-      "text": "Create backend APIs and stable storage needed to persist bulk WhatsApp templates per user, and expose them through the generated frontend actor bindings so the frontend can list/create/update/delete templates.",
-      "target": "backend",
-      "source": {
-        "messageIds": [
-          "msg-1"
-        ]
-      },
-      "acceptanceCriteria": [
-        "Backend exposes callable methods (authenticated like existing user-protected methods) to: list templates for the caller, save (create/update) a template for the caller, and delete a template for the caller.",
-        "Templates are stored per Principal (caller) and survive canister upgrades (see REQ-18).",
-        "Unauthorized callers (not permitted as #user by existing access control) are rejected consistently with existing patterns (trap with an appropriate message)."
-      ]
-    },
-    {
-      "id": "REQ-18",
-      "text": "Make app data persistent across canister upgrades/redeploys by implementing upgrade-safe (stable) persistence for all existing core data: access control state, user profiles, classes/sections, students, and attendance records, so data is not lost when a draft is rebuilt/upgraded.",
-      "target": "backend",
-      "source": {
-        "messageIds": [
-          "msg-1"
-        ],
-        "quotes": [
-          "Draft version expire hone par data remove na ho Aisa kuch karo data permanent add rahe",
-          "1"
-        ]
-      },
-      "acceptanceCriteria": [
-        "After deploying an upgraded version of the backend canister (upgrade flow), previously saved user profiles, classes/sections, students, and attendance records are still present and retrievable through existing queries.",
-        "No initialization path clears existing data on upgrade.",
-        "If any state shape changes are required to enable stable persistence, add a conditional migration implementation consistent with the project’s migration policy.",
-        "Existing frontend flows (list classes, list/search students, mark attendance, reports) continue to work against the persisted data without requiring user re-entry of previously saved records."
-      ]
-    },
-    {
-      "id": "REQ-19",
-      "text": "Add clear in-app messaging (English strings via i18n keys) explaining the limitation that data persistence requires the same canister to be upgraded; if an entire draft environment is deleted by the platform, the app cannot retain data inside that deleted canister.",
+      "id": "REQ-27",
+      "text": "Harden the Students page rendering against malformed or unexpected student data coming from the backend (e.g., missing/empty fields, unexpected types) so that the UI does not throw during render; instead, it must safely skip invalid rows and/or show a non-blocking warning message while still allowing the page to load.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-1"
+          "recent-messages"
+        ],
+        "quotes": [
+          "2 sayad kuch student add the",
+          "1 CSV"
         ]
       },
       "acceptanceCriteria": [
-        "The bulk messaging/template screens and/or an appropriate settings/help area includes a short, clear note about upgrade persistence vs. environment deletion, using translation keys (English and Hindi available).",
-        "The note does not block primary workflows and is displayed in a non-intrusive way (e.g., an info callout)."
+        "If the backend returns one or more invalid student entries, the Students page still loads and shows the valid students.",
+        "Invalid rows are not rendered in the table (no runtime crash), and the app provides a visible, non-blocking warning in the Students page UI (English user-facing text)."
+      ]
+    },
+    {
+      "id": "REQ-28",
+      "text": "Add a route-level error fallback for the Students page so that if an unexpected runtime error still occurs, the user sees a friendly recovery UI (English) with actions to return to Dashboard and retry loading the Students page, instead of the generic crash screen.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages"
+        ],
+        "quotes": [
+          "Something went wrong!"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When a runtime error is intentionally triggered in the Students route, the app shows a custom fallback UI with buttons: “Go to Dashboard” and “Retry”.",
+        "Using “Go to Dashboard” returns the user to / and the app remains usable.",
+        "Using “Retry” attempts to render /students again without requiring a hard refresh."
+      ]
+    },
+    {
+      "id": "REQ-29",
+      "text": "Move remaining hardcoded, user-facing English strings on Dashboard and Students screens into the existing i18n translation maps (English/Hindi) and replace them with translation keys, keeping the text in English by default.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-messages"
+        ],
+        "quotes": [
+          "Use English for any user-facing text in the build request."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Dashboard quick-action descriptions and the “Get Started →” label are driven by i18n translation keys (not hardcoded strings).",
+        "The Students page subtitle text (currently hardcoded) is driven by i18n translation keys.",
+        "No new user-facing strings are added without corresponding i18n keys in both English and Hindi maps."
       ]
     }
   ],
   "constraints": [
-    "Backend must remain a single-actor Motoko canister (all logic in backend/main.mo).",
-    "Do not edit frontend immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui.",
-    "Use WhatsApp share intent via deep links (no paid/third-party WhatsApp API integration).",
-    "All new user-facing strings introduced by this change must be added to the existing i18n translation maps (English and Hindi) and used via translation keys."
+    "Do not edit files under frontend/immutablePaths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui (compose only).",
+    "Backend must remain single-actor with all Motoko logic in backend/main.mo; add migration only if state shape must change.",
+    "Use English for any newly added user-facing text (and also add Hindi equivalents because the app is bilingual)."
   ],
   "nonGoals": [
-    "Implementing true one-click ‘send to all parents at once’ inside WhatsApp (not possible via WhatsApp deep links/share intent).",
-    "Guaranteeing persistence if the hosting platform deletes the entire draft canister/environment (data inside a deleted canister cannot be recovered without a separate backup/export feature).",
-    "Adding third-party authentication providers beyond Internet Identity."
+    "Adding new student fields or changing the student data model beyond what is required to prevent the crash.",
+    "Changing authentication/permissions behavior (Admin and Teacher must retain identical full access).",
+    "Introducing new navigation routes or redesigning the overall information architecture."
   ],
   "imageRequirements": {
     "required": [],

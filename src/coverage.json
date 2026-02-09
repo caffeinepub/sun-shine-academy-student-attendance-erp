@@ -1,102 +1,85 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-09T07:22:50.025Z",
+  "generatedAt": "2026-02-09T15:20:24.117Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 5,
-    "implemented": 3,
+    "total": 4,
+    "implemented": 4,
     "items": [
       {
-        "id": "REQ-15",
-        "summary": "Add a Bulk WhatsApp messaging feature that supports (1) sending one common message to all parents and (2) opening per-student WhatsApp messages sequentially, and make both options available from the Attendance screen and the Students list screen.",
+        "id": "REQ-26",
+        "summary": "Fix the production crash that happens when navigating Dashboard → Students (route: /students) after students have been created via CSV import, which currently shows “Something went wrong! Minified React error #301” and prevents the Students page from opening.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
-          "frontend/src/components/attendance/AttendanceRoster.tsx",
           "frontend/src/pages/StudentsPage.tsx",
-          "frontend/src/utils/whatsapp.ts",
-          "frontend/src/utils/validation.ts"
+          "frontend/src/hooks/useQueries.ts"
         ],
         "matchedFiles": [
-          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
-          "frontend/src/components/attendance/AttendanceRoster.tsx",
           "frontend/src/pages/StudentsPage.tsx",
-          "frontend/src/utils/whatsapp.ts",
-          "frontend/src/utils/validation.ts"
+          "frontend/src/hooks/useQueries.ts"
         ]
       },
       {
-        "id": "REQ-16",
-        "summary": "Implement a bulk-message template system for WhatsApp so the user can create/edit/select a template for bulk messaging; the system must support a template for the common message and a template for per-student messages, and the user can modify templates without code changes.",
+        "id": "REQ-27",
+        "summary": "Harden the Students page rendering against malformed or unexpected student data coming from the backend (e.g., missing/empty fields, unexpected types) so that the UI does not throw during render; instead, it must safely skip invalid rows and/or show a non-blocking warning message while still allowing the page to load.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/hooks/useQueries.ts",
-          "frontend/src/utils/whatsappTemplates.ts",
-          "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
-          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/pages/StudentsPage.tsx",
           "frontend/src/i18n/translations.ts"
         ],
         "matchedFiles": [
-          "frontend/src/hooks/useQueries.ts",
-          "frontend/src/utils/whatsappTemplates.ts",
-          "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
-          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/pages/StudentsPage.tsx",
           "frontend/src/i18n/translations.ts"
         ]
       },
       {
-        "id": "REQ-17",
-        "summary": "Create backend APIs and stable storage needed to persist bulk WhatsApp templates per user, and expose them through the generated frontend actor bindings so the frontend can list/create/update/delete templates.",
-        "status": "unknown",
-        "plannedFiles": [],
-        "matchedFiles": []
-      },
-      {
-        "id": "REQ-18",
-        "summary": "Make app data persistent across canister upgrades/redeploys by implementing upgrade-safe (stable) persistence for all existing core data: access control state, user profiles, classes/sections, students, and attendance records, so data is not lost when a draft is rebuilt/upgraded.",
-        "status": "unknown",
-        "plannedFiles": [],
-        "matchedFiles": []
-      },
-      {
-        "id": "REQ-19",
-        "summary": "Add clear in-app messaging (English strings via i18n keys) explaining the limitation that data persistence requires the same canister to be upgraded; if an entire draft environment is deleted by the platform, the app cannot retain data inside that deleted canister.",
+        "id": "REQ-28",
+        "summary": "Add a route-level error fallback for the Students page so that if an unexpected runtime error still occurs, the user sees a friendly recovery UI (English) with actions to return to Dashboard and retry loading the Students page, instead of the generic crash screen.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/components/students/StudentsRouteErrorFallback.tsx",
+          "frontend/src/App.tsx",
           "frontend/src/i18n/translations.ts"
         ],
         "matchedFiles": [
-          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/components/students/StudentsRouteErrorFallback.tsx",
+          "frontend/src/App.tsx",
+          "frontend/src/i18n/translations.ts"
+        ]
+      },
+      {
+        "id": "REQ-29",
+        "summary": "Move remaining hardcoded, user-facing English strings on Dashboard and Students screens into the existing i18n translation maps (English/Hindi) and replace them with translation keys, keeping the text in English by default.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/DashboardPage.tsx",
+          "frontend/src/pages/StudentsPage.tsx",
+          "frontend/src/i18n/translations.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/DashboardPage.tsx",
+          "frontend/src/pages/StudentsPage.tsx",
           "frontend/src/i18n/translations.ts"
         ]
       }
     ]
   },
   "changedFiles": [
-    "backend/main.mo",
-    "backend/migration.mo",
     "build-request.json",
+    "caffeine.lock.json",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/src/backend.d.ts",
-    "frontend/src/backend.ts",
-    "frontend/src/components/attendance/AttendanceRoster.tsx",
-    "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
-    "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
-    "frontend/src/declarations/backend.did.d.ts",
-    "frontend/src/declarations/backend.did.js",
+    "frontend/src/App.tsx",
+    "frontend/src/components/students/StudentsRouteErrorFallback.tsx",
     "frontend/src/hooks/useQueries.ts",
     "frontend/src/i18n/translations.ts",
+    "frontend/src/pages/DashboardPage.tsx",
     "frontend/src/pages/StudentsPage.tsx",
-    "frontend/src/utils/validation.ts",
-    "frontend/src/utils/whatsapp.ts",
-    "frontend/src/utils/whatsappTemplates.ts",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

@@ -1,4 +1,4 @@
-import { createRouter, createRoute, createRootRoute, RouterProvider, Outlet, useNavigate } from '@tanstack/react-router';
+import { createRouter, createRoute, createRootRoute, RouterProvider, Outlet, useNavigate, ErrorComponent } from '@tanstack/react-router';
 import { useInternetIdentity } from './hooks/useInternetIdentity';
 import { useGetCallerUserProfile } from './hooks/useCurrentUserProfile';
 import { I18nProvider } from './i18n/I18nProvider';
@@ -12,6 +12,7 @@ import AttendancePage from './pages/AttendancePage';
 import ReportsPage from './pages/ReportsPage';
 import ProfileSetupDialog from './components/profile/ProfileSetupDialog';
 import LoginButton from './components/auth/LoginButton';
+import StudentsRouteErrorFallback from './components/students/StudentsRouteErrorFallback';
 import { Loader2 } from 'lucide-react';
 
 function Layout() {
@@ -42,6 +43,7 @@ const studentsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/students',
   component: StudentsPage,
+  errorComponent: StudentsRouteErrorFallback,
 });
 
 const attendanceRoute = createRoute({

@@ -55,6 +55,10 @@ export const ClassView = IDL.Record({
   'sections' : IDL.Vec(Section),
   'className' : IDL.Text,
 });
+export const SectionMapping = IDL.Record({
+  'targetSection' : Section,
+  'sourceSection' : Section,
+});
 
 export const idlService = IDL.Service({
   '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
@@ -67,6 +71,7 @@ export const idlService = IDL.Service({
       [],
     ),
   'deleteBulkMessageTemplate' : IDL.Func([IDL.Nat], [], []),
+  'deleteStudent' : IDL.Func([IDL.Text, Section, IDL.Nat], [], []),
   'getAllStudents' : IDL.Func([], [IDL.Vec(StudentView)], ['query']),
   'getAttendanceByDateAndClass' : IDL.Func(
       [Time, IDL.Text, Section],
@@ -95,6 +100,11 @@ export const idlService = IDL.Service({
   'listStudents' : IDL.Func([], [IDL.Vec(StudentView)], ['query']),
   'markAttendance' : IDL.Func(
       [Time, IDL.Text, Section, IDL.Nat, IDL.Bool],
+      [],
+      [],
+    ),
+  'promoteStudents' : IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Vec(SectionMapping)],
       [],
       [],
     ),
@@ -158,6 +168,10 @@ export const idlFactory = ({ IDL }) => {
     'sections' : IDL.Vec(Section),
     'className' : IDL.Text,
   });
+  const SectionMapping = IDL.Record({
+    'targetSection' : Section,
+    'sourceSection' : Section,
+  });
   
   return IDL.Service({
     '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
@@ -170,6 +184,7 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'deleteBulkMessageTemplate' : IDL.Func([IDL.Nat], [], []),
+    'deleteStudent' : IDL.Func([IDL.Text, Section, IDL.Nat], [], []),
     'getAllStudents' : IDL.Func([], [IDL.Vec(StudentView)], ['query']),
     'getAttendanceByDateAndClass' : IDL.Func(
         [Time, IDL.Text, Section],
@@ -198,6 +213,11 @@ export const idlFactory = ({ IDL }) => {
     'listStudents' : IDL.Func([], [IDL.Vec(StudentView)], ['query']),
     'markAttendance' : IDL.Func(
         [Time, IDL.Text, Section, IDL.Nat, IDL.Bool],
+        [],
+        [],
+      ),
+    'promoteStudents' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Vec(SectionMapping)],
         [],
         [],
       ),

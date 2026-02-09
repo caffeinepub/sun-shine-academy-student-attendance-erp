@@ -103,16 +103,16 @@ export default function StudentImportDialog({ open, onClose }: StudentImportDial
       setParsedRows(parsed);
     } catch (error) {
       setHeaderError(t('importFileReadError'));
-      console.error('CSV parse error:', error);
     }
   };
 
   const handleImport = async () => {
     if (!selectedClass || !selectedSection) {
+      alert(t('importSelectClassSection'));
       return;
     }
 
-    const validRows = parsedRows.filter(row => row.isValid);
+    const validRows = parsedRows.filter((row) => row.isValid);
     if (validRows.length === 0) return;
 
     setIsImporting(true);
@@ -138,232 +138,214 @@ export default function StudentImportDialog({ open, onClose }: StudentImportDial
         await saveStudent(student);
         imported++;
       } catch (error) {
-        console.error('Failed to import student:', row, error);
         skipped++;
       }
 
       setImportProgress({ processed: i + 1, total: validRows.length });
     }
 
-    setIsImporting(false);
+    setImportSummary({ imported, skipped, total: validRows.length });
     setImportComplete(true);
-    setImportSummary({
-      imported,
-      skipped,
-      total: validRows.length,
-    });
+    setIsImporting(false);
 
-    // Invalidate students query to refresh the list
+    // Invalidate queries to refresh student list
     queryClient.invalidateQueries({ queryKey: ['students'] });
   };
 
   const handleClose = () => {
-    if (isImporting) {
-      setCancelImport(true);
-    }
     setSelectedFile(null);
     setSelectedClass('');
     setSelectedSection('');
     setParsedRows([]);
     setDetectedHeaders([]);
     setHeaderError('');
+    setIsImporting(false);
+    setImportProgress({ processed: 0, total: 0 });
     setImportComplete(false);
     setImportSummary({ imported: 0, skipped: 0, total: 0 });
+    setCancelImport(false);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
     onClose();
   };
 
-  const validRowCount = parsedRows.filter(row => row.isValid).length;
-  const invalidRowCount = parsedRows.length - validRowCount;
-  const canStartImport = selectedFile && selectedClass && selectedSection && validRowCount > 0 && !isImporting;
-
-  const selectedClassData = classes?.find(c => c.className === selectedClass);
+  const selectedClassData = classes?.find((c) => c.className === selectedClass);
+  const validRowsCount = parsedRows.filter((row) => row.isValid).length;
+  const invalidRowsCount = parsedRows.length - validRowsCount;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl">{t('importStudents')}</DialogTitle>
           <DialogDescription>{t('importStudentsDescription')}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
-          {/* File Upload */}
-          <div className="space-y-2">
-            <Label htmlFor="csv-file">{t('importSelectFile')}</Label>
-            <div className="flex items-center gap-3">
-              <Input
-                id="csv-file"
-                ref={fileInputRef}
-                type="file"
-                accept=".csv"
-                onChange={handleFileSelect}
-                className="flex-1"
-              />
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Upload className="h-4 w-4" />
+        {!importComplete ? (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="csvFile">{t('importSelectFile')}</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="csvFile"
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv"
+                  onChange={handleFileSelect}
+                  disabled={isImporting}
+                  className="h-12 text-base"
+                />
+                {selectedFile && (
+                  <FileText className="h-6 w-6 text-primary" />
+                )}
+              </div>
+            </div>
+
+            {detectedHeaders.length > 0 && (
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  <strong>{t('importDetectedColumns')}</strong> {detectedHeaders.join(', ')}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {headerError && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{headerError}</AlertDescription>
+              </Alert>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="className">{t('class')}</Label>
+                <Select value={selectedClass} onValueChange={(value) => { setSelectedClass(value); setSelectedSection(''); }} disabled={isImporting}>
+                  <SelectTrigger id="className" className="h-12 text-base">
+                    <SelectValue placeholder="Select class" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {classes?.map((classItem) => (
+                      <SelectItem key={classItem.className} value={classItem.className}>
+                        {classItem.className}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="section">{t('section')}</Label>
+                <Select value={selectedSection} onValueChange={setSelectedSection} disabled={!selectedClass || isImporting}>
+                  <SelectTrigger id="section" className="h-12 text-base">
+                    <SelectValue placeholder="Select section" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {selectedClassData?.sections.map((sec) => (
+                      <SelectItem key={sec} value={sec}>
+                        {sec}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {parsedRows.length > 0 && (
+              <div className="rounded-lg border bg-muted/50 p-4">
+                <h3 className="mb-3 font-semibold">{t('importPreviewSummary')}</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>{t('importTotalRows')}:</span>
+                    <span className="font-medium">{parsedRows.length}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-green-600 dark:text-green-400">{t('importValidRows')}:</span>
+                    <span className="font-medium text-green-600 dark:text-green-400">{validRowsCount}</span>
+                  </div>
+                  {invalidRowsCount > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-destructive">{t('importInvalidRows')}:</span>
+                      <span className="font-medium text-destructive">
+                        {invalidRowsCount} ({t('importWillBeSkipped')})
+                      </span>
+                    </div>
+                  )}
+                  {selectedClass && selectedSection && (
+                    <div className="mt-3 flex justify-between border-t pt-2">
+                      <span>{t('importTargetClass')}:</span>
+                      <span className="font-medium">{selectedClass} - {selectedSection}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {isImporting && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span>{t('importInProgress')}</span>
+                  <span className="font-medium">
+                    {importProgress.processed} / {importProgress.total}
+                  </span>
+                </div>
+                <Progress value={(importProgress.processed / importProgress.total) * 100} />
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4 py-6 text-center">
+            <CheckCircle2 className="mx-auto h-16 w-16 text-green-600" />
+            <h3 className="text-xl font-semibold">{t('importComplete')}</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span>{t('importSuccessful')}:</span>
+                <span className="font-medium text-green-600">{importSummary.imported}</span>
+              </div>
+              {importSummary.skipped > 0 && (
+                <div className="flex justify-between">
+                  <span>{t('importSkipped')}:</span>
+                  <span className="font-medium text-destructive">{importSummary.skipped}</span>
+                </div>
+              )}
+              <div className="flex justify-between border-t pt-2">
+                <span>{t('importTotal')}:</span>
+                <span className="font-medium">{importSummary.total}</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <DialogFooter className="gap-2">
+          {!importComplete ? (
+            <>
+              <Button type="button" variant="outline" onClick={handleClose} disabled={isImporting} className="h-12">
+                {t('importCancel')}
               </Button>
-            </div>
-            {selectedFile && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <FileText className="h-4 w-4" />
-                <span>{selectedFile.name}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Header Error */}
-          {headerError && (
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{headerError}</AlertDescription>
-            </Alert>
-          )}
-
-          {/* Detected Headers */}
-          {detectedHeaders.length > 0 && !headerError && (
-            <Alert>
-              <FileText className="h-4 w-4" />
-              <AlertDescription>
-                <div className="font-medium mb-1">{t('importDetectedColumns')}</div>
-                <div className="text-sm">{detectedHeaders.map(normalizeHeaderName).join(', ')}</div>
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {/* Class and Section Selection */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="import-class">{t('selectClass')} *</Label>
-              <Select value={selectedClass} onValueChange={setSelectedClass}>
-                <SelectTrigger id="import-class">
-                  <SelectValue placeholder={t('selectClass')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {classes?.map((classItem) => (
-                    <SelectItem key={classItem.className} value={classItem.className}>
-                      {classItem.className}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="import-section">{t('selectSection')} *</Label>
-              <Select
-                value={selectedSection}
-                onValueChange={setSelectedSection}
-                disabled={!selectedClass}
+              <Button
+                onClick={handleImport}
+                disabled={!selectedFile || !selectedClass || !selectedSection || validRowsCount === 0 || isImporting}
+                className="h-12"
               >
-                <SelectTrigger id="import-section">
-                  <SelectValue placeholder={t('selectSection')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {selectedClassData?.sections.map((section) => (
-                    <SelectItem key={section} value={section}>
-                      {section}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Validation Message */}
-          {parsedRows.length > 0 && !selectedClass && (
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{t('importSelectClassSection')}</AlertDescription>
-            </Alert>
+                {isImporting ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    {t('importInProgress')}
+                  </>
+                ) : (
+                  <>
+                    <Upload className="mr-2 h-5 w-5" />
+                    {t('importStart')}
+                  </>
+                )}
+              </Button>
+            </>
+          ) : (
+            <Button onClick={handleClose} className="h-12">
+              {t('close')}
+            </Button>
           )}
-
-          {/* Preview Summary */}
-          {parsedRows.length > 0 && selectedClass && selectedSection && (
-            <Alert>
-              <CheckCircle2 className="h-4 w-4" />
-              <AlertDescription>
-                <div className="space-y-1">
-                  <div className="font-medium">{t('importPreviewSummary')}</div>
-                  <div className="text-sm">
-                    {t('importTotalRows')}: {parsedRows.length}
-                  </div>
-                  <div className="text-sm text-green-600 dark:text-green-400">
-                    {t('importValidRows')}: {validRowCount}
-                  </div>
-                  {invalidRowCount > 0 && (
-                    <div className="text-sm text-amber-600 dark:text-amber-400">
-                      {t('importInvalidRows')}: {invalidRowCount} ({t('importWillBeSkipped')})
-                    </div>
-                  )}
-                  <div className="text-sm">
-                    {t('importTargetClass')}: {selectedClass} - {selectedSection}
-                  </div>
-                </div>
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {/* Import Progress */}
-          {isImporting && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span>{t('importInProgress')}</span>
-                <span>
-                  {importProgress.processed} / {importProgress.total}
-                </span>
-              </div>
-              <Progress value={(importProgress.processed / importProgress.total) * 100} />
-            </div>
-          )}
-
-          {/* Import Complete Summary */}
-          {importComplete && (
-            <Alert>
-              <CheckCircle2 className="h-4 w-4" />
-              <AlertDescription>
-                <div className="space-y-1">
-                  <div className="font-medium">{t('importComplete')}</div>
-                  <div className="text-sm">
-                    {t('importSuccessful')}: {importSummary.imported}
-                  </div>
-                  {importSummary.skipped > 0 && (
-                    <div className="text-sm text-amber-600 dark:text-amber-400">
-                      {t('importSkipped')}: {importSummary.skipped}
-                    </div>
-                  )}
-                  <div className="text-sm">
-                    {t('importTotal')}: {importSummary.total}
-                  </div>
-                </div>
-              </AlertDescription>
-            </Alert>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={handleClose} disabled={isImporting}>
-            {isImporting ? t('importCancel') : t('close')}
-          </Button>
-          <Button
-            onClick={handleImport}
-            disabled={!canStartImport}
-          >
-            {isImporting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t('importInProgress')}
-              </>
-            ) : (
-              t('importStart')
-            )}
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

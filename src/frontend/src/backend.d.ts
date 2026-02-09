@@ -15,6 +15,10 @@ export interface StudentView {
     parentMobile: string;
     className: string;
 }
+export interface SectionMapping {
+    targetSection: Section;
+    sourceSection: Section;
+}
 export interface ClassView {
     sections: Array<Section>;
     className: string;
@@ -60,6 +64,7 @@ export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     createBulkMessageTemplate(name: string, commonMessage: string, studentMessageTemplate: string): Promise<bigint>;
     deleteBulkMessageTemplate(id: bigint): Promise<void>;
+    deleteStudent(className: string, section: Section, rollNumber: bigint): Promise<void>;
     getAllStudents(): Promise<Array<StudentView>>;
     getAttendanceByDateAndClass(date: Time, className: string, section: Section): Promise<Array<AttendanceRecord>>;
     getBulkMessageTemplate(id: bigint): Promise<WhatsAppBulkMessageTemplate | null>;
@@ -71,6 +76,7 @@ export interface backendInterface {
     listClasses(): Promise<Array<ClassView>>;
     listStudents(): Promise<Array<StudentView>>;
     markAttendance(date: Time, className: string, section: Section, studentRollNumber: bigint, present: boolean): Promise<void>;
+    promoteStudents(sourceClassName: string, targetClassName: string, sectionMappings: Array<SectionMapping>): Promise<void>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     searchStudentsByClassAndSection(className: string, section: Section): Promise<Array<StudentView>>;
     updateBulkMessageTemplate(id: bigint, name: string, commonMessage: string, studentMessageTemplate: string): Promise<void>;

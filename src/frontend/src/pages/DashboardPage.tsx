@@ -11,28 +11,28 @@ export default function DashboardPage() {
   const quickActions = [
     {
       title: t('takeAttendance'),
-      description: 'Mark student attendance for today',
+      description: t('takeAttendanceDesc'),
       icon: ClipboardList,
       path: '/attendance',
       color: 'bg-gradient-to-br from-amber-500 to-orange-500',
     },
     {
       title: t('manageStudents'),
-      description: 'Add or edit student information',
+      description: t('manageStudentsDesc'),
       icon: Users,
       path: '/students',
       color: 'bg-gradient-to-br from-orange-500 to-red-500',
     },
     {
       title: t('viewReports'),
-      description: 'View attendance reports and analytics',
+      description: t('viewReportsDesc'),
       icon: BarChart3,
       path: '/reports',
       color: 'bg-gradient-to-br from-yellow-500 to-amber-500',
     },
     {
       title: t('manageClasses'),
-      description: 'Manage classes and sections',
+      description: t('manageClassesDesc'),
       icon: BookOpen,
       path: '/classes',
       color: 'bg-gradient-to-br from-amber-600 to-orange-600',
@@ -79,7 +79,7 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                   <Button variant="ghost" className="w-full group-hover:bg-secondary">
-                    Get Started →
+                    {t('getStarted')}
                   </Button>
                 </CardContent>
               </Card>

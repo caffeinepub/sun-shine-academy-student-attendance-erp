@@ -19,6 +19,10 @@ export interface AttendanceRecord {
 }
 export interface ClassView { 'sections' : Array<Section>, 'className' : string }
 export type Section = string;
+export interface SectionMapping {
+  'targetSection' : Section,
+  'sourceSection' : Section,
+}
 export interface Student {
   'studentName' : string,
   'section' : Section,
@@ -54,6 +58,7 @@ export interface _SERVICE {
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
   'createBulkMessageTemplate' : ActorMethod<[string, string, string], bigint>,
   'deleteBulkMessageTemplate' : ActorMethod<[bigint], undefined>,
+  'deleteStudent' : ActorMethod<[string, Section, bigint], undefined>,
   'getAllStudents' : ActorMethod<[], Array<StudentView>>,
   'getAttendanceByDateAndClass' : ActorMethod<
     [Time, string, Section],
@@ -75,6 +80,10 @@ export interface _SERVICE {
   'listStudents' : ActorMethod<[], Array<StudentView>>,
   'markAttendance' : ActorMethod<
     [Time, string, Section, bigint, boolean],
+    undefined
+  >,
+  'promoteStudents' : ActorMethod<
+    [string, string, Array<SectionMapping>],
     undefined
   >,
   'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,

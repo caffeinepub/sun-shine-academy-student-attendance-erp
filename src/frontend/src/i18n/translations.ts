@@ -25,9 +25,14 @@ export const translations = {
     sunShineAcademy: 'Sun Shine Academy',
     quickActions: 'Quick Actions',
     takeAttendance: 'Take Attendance',
+    takeAttendanceDesc: 'Mark student attendance for today',
     manageStudents: 'Manage Students',
+    manageStudentsDesc: 'Add or edit student information',
     viewReports: 'View Reports',
+    viewReportsDesc: 'View attendance reports and analytics',
     manageClasses: 'Manage Classes',
+    manageClassesDesc: 'Manage classes and sections',
+    getStarted: 'Get Started →',
     
     // Classes
     addNewClass: 'Add New Class',
@@ -48,11 +53,39 @@ export const translations = {
     parentMobile: 'Parent Mobile Number',
     editStudent: 'Edit Student',
     deleteStudent: 'Delete Student',
+    deleteStudentConfirmTitle: 'Delete Student?',
+    deleteStudentConfirmMessage: 'Are you sure you want to permanently delete {studentName} from {className}-{section}? This will also remove all attendance records for this student. This action cannot be undone.',
     noStudents: 'No students found',
     addFirstStudent: 'Add your first student to get started',
     searchStudents: 'Search students...',
     filterByClass: 'Filter by Class',
     all: 'All',
+    studentsSubtitle: 'Manage student information',
+    
+    // Student Data Validation
+    invalidDataWarningTitle: 'Invalid Student Data Detected',
+    invalidDataWarningMessage: '{count} student record(s) could not be loaded due to invalid data. These records have been skipped. Please check your imported data or contact support if this issue persists.',
+    
+    // Students Route Error
+    studentsErrorTitle: 'Unable to Load Students',
+    studentsErrorMessage: 'An unexpected error occurred while loading the students page. Please try again or return to the dashboard.',
+    retry: 'Retry',
+    goToDashboard: 'Go to Dashboard',
+    
+    // Student Promotion
+    promoteClass: 'Promote Class',
+    promoteClassTitle: 'Promote Students to Next Class',
+    promoteClassDescription: 'Move all students from one class to another with section mapping',
+    sourceClass: 'Source Class',
+    targetClass: 'Target Class',
+    selectSourceClass: 'Select source class',
+    selectTargetClass: 'Select target class',
+    sectionMapping: 'Section Mapping',
+    selectTargetSection: 'Select target section',
+    promoteStudents: 'Promote Students',
+    promoteStudentCount: '{count} students will be promoted from {className}',
+    promoteMappingRequired: 'Please select a target section for all source sections',
+    promoteNoStudents: 'No students found in the selected class',
     
     // Student Import
     importStudents: 'Import Students',
@@ -204,9 +237,14 @@ export const translations = {
     sunShineAcademy: 'सन शाइन अकादमी',
     quickActions: 'त्वरित कार्य',
     takeAttendance: 'उपस्थिति लें',
+    takeAttendanceDesc: 'आज के लिए छात्र उपस्थिति चिह्नित करें',
     manageStudents: 'छात्र प्रबंधित करें',
+    manageStudentsDesc: 'छात्र जानकारी जोड़ें या संपादित करें',
     viewReports: 'रिपोर्ट देखें',
+    viewReportsDesc: 'उपस्थिति रिपोर्ट और विश्लेषण देखें',
     manageClasses: 'कक्षाएं प्रबंधित करें',
+    manageClassesDesc: 'कक्षाएं और अनुभाग प्रबंधित करें',
+    getStarted: 'शुरू करें →',
     
     // Classes
     addNewClass: 'नई कक्षा जोड़ें',
@@ -227,11 +265,39 @@ export const translations = {
     parentMobile: 'अभिभावक मोबाइल नंबर',
     editStudent: 'छात्र संपादित करें',
     deleteStudent: 'छात्र हटाएं',
+    deleteStudentConfirmTitle: 'छात्र हटाएं?',
+    deleteStudentConfirmMessage: 'क्या आप वाकई {studentName} को {className}-{section} से स्थायी रूप से हटाना चाहते हैं? इससे इस छात्र के सभी उपस्थिति रिकॉर्ड भी हट जाएंगे। यह कार्रवाई पूर्ववत नहीं की जा सकती।',
     noStudents: 'कोई छात्र नहीं मिला',
     addFirstStudent: 'शुरू करने के लिए अपना पहला छात्र जोड़ें',
     searchStudents: 'छात्र खोजें...',
     filterByClass: 'कक्षा के अनुसार फ़िल्टर करें',
     all: 'सभी',
+    studentsSubtitle: 'छात्र जानकारी प्रबंधित करें',
+    
+    // Student Data Validation
+    invalidDataWarningTitle: 'अमान्य छात्र डेटा पाया गया',
+    invalidDataWarningMessage: '{count} छात्र रिकॉर्ड अमान्य डेटा के कारण लोड नहीं किए जा सके। इन रिकॉर्ड को छोड़ दिया गया है। कृपया अपने आयातित डेटा की जांच करें या यदि यह समस्या बनी रहती है तो सहायता से संपर्क करें।',
+    
+    // Students Route Error
+    studentsErrorTitle: 'छात्र लोड नहीं हो सके',
+    studentsErrorMessage: 'छात्र पृष्ठ लोड करते समय एक अप्रत्याशित त्रुटि हुई। कृपया पुनः प्रयास करें या डैशबोर्ड पर वापस जाएं।',
+    retry: 'पुनः प्रयास करें',
+    goToDashboard: 'डैशबोर्ड पर जाएं',
+    
+    // Student Promotion
+    promoteClass: 'कक्षा प्रमोट करें',
+    promoteClassTitle: 'छात्रों को अगली कक्षा में प्रमोट करें',
+    promoteClassDescription: 'सभी छात्रों को एक कक्षा से दूसरी कक्षा में अनुभाग मैपिंग के साथ स्थानांतरित करें',
+    sourceClass: 'स्रोत कक्षा',
+    targetClass: 'लक्ष्य कक्षा',
+    selectSourceClass: 'स्रोत कक्षा चुनें',
+    selectTargetClass: 'लक्ष्य कक्षा चुनें',
+    sectionMapping: 'अनुभाग मैपिंग',
+    selectTargetSection: 'लक्ष्य अनुभाग चुनें',
+    promoteStudents: 'छात्रों को प्रमोट करें',
+    promoteStudentCount: '{count} छात्रों को {className} से प्रमोट किया जाएगा',
+    promoteMappingRequired: 'कृपया सभी स्रोत अनुभागों के लिए लक्ष्य अनुभाग चुनें',
+    promoteNoStudents: 'चयनित कक्षा में कोई छात्र नहीं मिला',
     
     // Student Import
     importStudents: 'छात्र आयात करें',

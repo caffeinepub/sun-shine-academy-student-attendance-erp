@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 7,
+  "projectStateVersion": 11,
   "summary": "Student Attendance ERP for Sun Shine Academy as a mobile-friendly web app with full-access Admin/Teacher login, class/section & student management, attendance marking, reports with export, WhatsApp share-intent notifications, English/Hindi support, and student bulk import from Excel/CSV.",
   "architectural_notes": [
     "Project is a mobile-friendly web app (not native).",
@@ -9,9 +9,15 @@
     "WhatsApp integration must use OS share intent only (no paid WhatsApp API).",
     "App must support English and Hindi localization.",
     "Student import: Excel/CSV columns limited to Name, Roll Number, Parent Mobile; Class/Section chosen manually at import time; invalid/missing/duplicate entries are skipped (no hard-fail).",
-    "Draft builds must use permanent backend persistence so app data is not deleted on draft expiry."
+    "Draft builds must use permanent backend persistence so app data is not deleted on draft expiry.",
+    "Do not use Roll Number as a global unique key in storage; use a unique studentId (preferred) or a composite key scoped by Class/Section to prevent overwrites across classes during import.",
+    "Student permanent delete should define data-retention behavior for linked attendance records (delete/cascade vs preserve with tombstone).",
+    "Class-wise promotion needs a defined rule for Section after promotion (keep same vs choose target section) before finalizing UX/data changes."
   ],
-  "known_issues": [],
+  "known_issues": [
+    "Bug: importing students for a new class causes previously imported students to 'disappear' due to overwriting when Roll Number is used as a global storage key across the whole school.",
+    "Bug: Dashboard → Students navigation crashes only for Students (other dashboard options work) after CSV-imported data exists, showing Minified React error #301 and preventing Students page from opening in production build."
+  ],
   "isFixRequest": true,
   "existing_features": [
     {
@@ -149,6 +155,62 @@
         "REQ-19"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-update-frontend-student-list-edit-import-flows-to-work-with-the-new-backend-student-identity-classname-section-rollnumber-including-avoiding-react-key-collisions-in-lists-and-ensuring-edit-operations-can-target-the-correct-student-record",
+      "title": "Update frontend student list/edit/import flows to work with the new backend student identity (className+section+rollNumber), including avoiding React key collisions in lists and ensuring edit operations can target the correct student record.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-permanent-student-delete-feature-provide-a-backend-api-to-delete-a-student-record-and-expose-a-delete-action-in-the-students-ui-with-an-explicit-confirmation-step",
+      "title": "Add a permanent student delete feature: provide a backend API to delete a student record and expose a Delete action in the Students UI with an explicit confirmation step.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-class-wise-promote-feature-with-a-class-wise-promote-button-allow-promoting-all-students-from-one-class-to-the-next-class-in-one-action-the-promotion-flow-must-be-class-wise-and-designed-for-mobile-it-must-let-the-user-choose-the-source-class-and-the-target-class-and-handle-section-behavior-in-a-clear-way-default-keep-the-same-section-where-available-if-a-section-does-not-exist-in-the-target-class-require-the-user-to-choose-the-target-section-for-that-source-section-before-confirming",
+      "title": "Add a class-wise promote feature with a class-wise promote button: allow promoting all students from one class to the next class in one action. The promotion flow must be class-wise and designed for mobile; it must let the user choose the source class and the target class, and handle section behavior in a clear way (default: keep the same section where available; if a section does not exist in the target class, require the user to choose the target section for that source section before confirming).",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-production-crash-that-happens-when-navigating-dashboard-students-route-students-after-students-have-been-created-via-csv-import-which-currently-shows-something-went-wrong-minified-react-error-301-and-prevents-the-students-page-from-opening",
+      "title": "Fix the production crash that happens when navigating Dashboard → Students (route: /students) after students have been created via CSV import, which currently shows “Something went wrong! Minified React error #301” and prevents the Students page from opening.",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-harden-the-students-page-rendering-against-malformed-or-unexpected-student-data-coming-from-the-backend-e-g-missing-empty-fields-unexpected-types-so-that-the-ui-does-not-throw-during-render-instead-it-must-safely-skip-invalid-rows-and-or-show-a-non-blocking-warning-message-while-still-allowing-the-page-to-load",
+      "title": "Harden the Students page rendering against malformed or unexpected student data coming from the backend (e.g., missing/empty fields, unexpected types) so that the UI does not throw during render; instead, it must safely skip invalid rows and/or show a non-blocking warning message while still allowing the page to load.",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-route-level-error-fallback-for-the-students-page-so-that-if-an-unexpected-runtime-error-still-occurs-the-user-sees-a-friendly-recovery-ui-english-with-actions-to-return-to-dashboard-and-retry-loading-the-students-page-instead-of-the-generic-crash-screen",
+      "title": "Add a route-level error fallback for the Students page so that if an unexpected runtime error still occurs, the user sees a friendly recovery UI (English) with actions to return to Dashboard and retry loading the Students page, instead of the generic crash screen.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-move-remaining-hardcoded-user-facing-english-strings-on-dashboard-and-students-screens-into-the-existing-i18n-translation-maps-english-hindi-and-replace-them-with-translation-keys-keeping-the-text-in-english-by-default",
+      "title": "Move remaining hardcoded, user-facing English strings on Dashboard and Students screens into the existing i18n translation maps (English/Hindi) and replace them with translation keys, keeping the text in English by default.",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -237,6 +299,48 @@
       "summary": "Make app data persistent across canister upgrades/redeploys by implementing upgrade-safe (stable) persistence for all existing core data: access control state, user profiles, classes/sections, students, and attendance records, so data is not lost when a draft is rebuilt/upgraded.",
       "reqIds": [
         "REQ-18"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Fix students disappearing after importing next class: stop using Roll Number as a global storage key; store students with a unique ID (or composite key by Class/Section+Roll No) so imports do not overwrite existing students.",
+      "reqIds": [],
+      "status": "in_progress"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Add Student permanent delete option (explicitly delete student; clarify/handle impact on existing attendance history).",
+      "reqIds": [],
+      "status": "in_progress"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Add class-wise Promote button to move all students of a selected class to the next class (promotion flow; section handling still needs final confirmation: keep same section vs choose new section).",
+      "reqIds": [],
+      "status": "in_progress"
+    },
+    {
+      "id": "AR-20",
+      "summary": "Fix the root cause of students “disappearing” after importing another class by changing backend student storage so that a roll number is NOT a global unique key across the whole school. Students must be uniquely identified at least by the composite of (className, section, rollNumber), so Class 1 Roll 1 and Class 2 Roll 1 can exist simultaneously without overwriting each other.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-23",
+      "summary": "Define and implement the behavior for attendance data when a student is permanently deleted. Because the user requested permanent delete, deleting a student must also permanently delete that student’s attendance records that reference the same (className, section, rollNumber) across all dates.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-25",
+      "summary": "Add upgrade-safe migration for the student storage change so existing deployments retain all previously saved students. The migration must transform the old student map keyed by rollNumber into the new class/section-aware storage without losing records; where conflicts exist (same rollNumber previously overwrote data), preserve the currently stored value and proceed safely.",
+      "reqIds": [
+        "REQ-25"
       ],
       "status": "pending"
     }

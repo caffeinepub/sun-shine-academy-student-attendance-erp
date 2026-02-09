@@ -29,6 +29,7 @@ export default function StudentForm({ student, onClose }: StudentFormProps) {
   const { mutate: saveStudent, isPending } = useAddOrUpdateStudent();
 
   const selectedClass = classes?.find((c) => c.className === className);
+  const isEditing = !!student;
 
   useEffect(() => {
     if (student) {
@@ -130,13 +131,14 @@ export default function StudentForm({ student, onClose }: StudentFormProps) {
               onChange={(e) => setRollNumber(e.target.value)}
               placeholder="Enter roll number"
               className="h-12 text-base"
+              disabled={isEditing}
             />
             {errors.rollNumber && <p className="text-sm text-destructive">{errors.rollNumber}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="className">{t('class')}</Label>
-            <Select value={className} onValueChange={(value) => { setClassName(value); setSection(''); }}>
+            <Select value={className} onValueChange={(value) => { setClassName(value); setSection(''); }} disabled={isEditing}>
               <SelectTrigger id="className" className="h-12 text-base">
                 <SelectValue placeholder="Select class" />
               </SelectTrigger>
@@ -153,7 +155,7 @@ export default function StudentForm({ student, onClose }: StudentFormProps) {
 
           <div className="space-y-2">
             <Label htmlFor="section">{t('section')}</Label>
-            <Select value={section} onValueChange={setSection} disabled={!className}>
+            <Select value={section} onValueChange={setSection} disabled={!className || isEditing}>
               <SelectTrigger id="section" className="h-12 text-base">
                 <SelectValue placeholder="Select section" />
               </SelectTrigger>

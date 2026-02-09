@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useActor } from './useActor';
-import type { ClassView, StudentView, Student, AttendanceRecord, Section, WhatsAppBulkMessageTemplate } from '../backend';
+import type { ClassView, StudentView, Student, AttendanceRecord, Section, WhatsAppBulkMessageTemplate, SectionMapping } from '../backend';
 import { toast } from 'sonner';
 
 export function useListClasses() {
@@ -10,7 +10,12 @@ export function useListClasses() {
     queryKey: ['classes'],
     queryFn: async () => {
       if (!actor) return [];
-      return actor.listClasses();
+      try {
+        return await actor.listClasses();
+      } catch (error) {
+        console.error('Failed to fetch classes:', error);
+        return [];
+      }
     },
     enabled: !!actor && !actorFetching,
   });
@@ -42,7 +47,23 @@ export function useListStudents() {
     queryKey: ['students'],
     queryFn: async () => {
       if (!actor) return [];
-      return actor.listStudents();
+      try {
+        const students = await actor.listStudents();
+        // Defensive: ensure all students have required string properties
+        return students.filter((s): s is StudentView => {
+          return (
+            s &&
+            typeof s.studentName === 'string' &&
+            typeof s.className === 'string' &&
+            typeof s.section === 'string' &&
+            typeof s.parentMobile === 'string' &&
+            s.rollNumber !== undefined
+          );
+        });
+      } catch (error) {
+        console.error('Failed to fetch students:', error);
+        return [];
+      }
     },
     enabled: !!actor && !actorFetching,
   });
@@ -55,7 +76,22 @@ export function useSearchStudentsByClassAndSection(className: string, section: S
     queryKey: ['students', 'search', className, section],
     queryFn: async () => {
       if (!actor) return [];
-      return actor.searchStudentsByClassAndSection(className, section);
+      try {
+        const students = await actor.searchStudentsByClassAndSection(className, section);
+        return students.filter((s): s is StudentView => {
+          return (
+            s &&
+            typeof s.studentName === 'string' &&
+            typeof s.className === 'string' &&
+            typeof s.section === 'string' &&
+            typeof s.parentMobile === 'string' &&
+            s.rollNumber !== undefined
+          );
+        });
+      } catch (error) {
+        console.error('Failed to search students:', error);
+        return [];
+      }
     },
     enabled: !!actor && !actorFetching && !!className && !!section,
   });
@@ -75,6 +111,51 @@ export function useAddOrUpdateStudent() {
     },
     onError: (error: Error) => {
       toast.error(`Failed to save student: ${error.message}`);
+    },
+  });
+}
+
+export function useDeleteStudent() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ className, section, rollNumber }: { className: string; section: Section; rollNumber: bigint }) => {
+      if (!actor) throw new Error('Actor not available');
+      return actor.deleteStudent(className, section, rollNumber);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to delete student: ${error.message}`);
+    },
+  });
+}
+
+export function usePromoteStudents() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ 
+      sourceClassName, 
+      targetClassName, 
+      sectionMappings 
+    }: { 
+      sourceClassName: string; 
+      targetClassName: string; 
+      sectionMappings: SectionMapping[] 
+    }) => {
+      if (!actor) throw new Error('Actor not available');
+      return actor.promoteStudents(sourceClassName, targetClassName, sectionMappings);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to promote students: ${error.message}`);
     },
   });
 }

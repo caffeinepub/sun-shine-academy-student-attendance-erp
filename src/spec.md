@@ -1,14 +1,12 @@
 # Specification
 
 ## Summary
-**Goal:** Add bulk WhatsApp messaging with a user-editable template system, and ensure backend data persists across canister upgrades/redeploys.
+**Goal:** Fix the production crash on the Students route (/students) after CSV-imported student creation, and make Students/Dashboard UI more resilient and fully i18n-driven.
 
 **Planned changes:**
-- Add “Bulk WhatsApp” entry points on the Attendance screen (when a roster is visible) and on the Students list (applies to the currently filtered list).
-- Implement two bulk messaging modes: (1) one common message for all eligible parents and (2) sequential per-student message opening via WhatsApp deep links, skipping invalid/missing numbers and showing a skipped summary.
-- Add a template management UI for bulk WhatsApp messaging (create/edit/select active/delete with confirmation) with two template types (Common and Per-student) and placeholder variables ({studentName}, {rollNumber}, {className}, {section}, plus {date}/{status} when available).
-- Persist templates per logged-in user in the backend and expose authenticated APIs for list/create-update/delete, surfaced through existing frontend actor bindings.
-- Make existing backend core data upgrade-stable (access control state, user profiles, classes/sections, students, attendance records) so it survives canister upgrades; add migration handling if needed.
-- Add a small in-app informational note (i18n keys in English and Hindi) clarifying upgrade persistence vs full environment/canister deletion limitations.
+- Fix the runtime render issue causing “Minified React error #301” when opening Dashboard → Students after CSV import.
+- Harden Students page rendering against malformed/unexpected student data by safely skipping invalid rows and showing a non-blocking warning message.
+- Add a Students route-level error fallback UI (English) with actions to “Go to Dashboard” and “Retry”.
+- Move remaining hardcoded user-facing strings on Dashboard and Students into the existing i18n translation maps (English/Hindi) and replace inline text with translation keys.
 
-**User-visible outcome:** Users can bulk-open WhatsApp messages for a class or filtered student list using editable templates (common or per-student), see who was skipped due to invalid numbers, and their app data (including templates) remains available after backend upgrades.
+**User-visible outcome:** Users can open Students from the Dashboard in production without crashing after CSV import; valid students display even if some imported rows are bad (with a warning), and any unexpected Students-page error shows a friendly recovery screen with Dashboard/Retry actions.
