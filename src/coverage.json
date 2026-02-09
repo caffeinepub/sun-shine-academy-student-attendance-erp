@@ -1,0 +1,105 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-09T07:22:50.025Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 5,
+    "implemented": 3,
+    "items": [
+      {
+        "id": "REQ-15",
+        "summary": "Add a Bulk WhatsApp messaging feature that supports (1) sending one common message to all parents and (2) opening per-student WhatsApp messages sequentially, and make both options available from the Attendance screen and the Students list screen.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/components/attendance/AttendanceRoster.tsx",
+          "frontend/src/pages/StudentsPage.tsx",
+          "frontend/src/utils/whatsapp.ts",
+          "frontend/src/utils/validation.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/components/attendance/AttendanceRoster.tsx",
+          "frontend/src/pages/StudentsPage.tsx",
+          "frontend/src/utils/whatsapp.ts",
+          "frontend/src/utils/validation.ts"
+        ]
+      },
+      {
+        "id": "REQ-16",
+        "summary": "Implement a bulk-message template system for WhatsApp so the user can create/edit/select a template for bulk messaging; the system must support a template for the common message and a template for per-student messages, and the user can modify templates without code changes.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/utils/whatsappTemplates.ts",
+          "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
+          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/i18n/translations.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/utils/whatsappTemplates.ts",
+          "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
+          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/i18n/translations.ts"
+        ]
+      },
+      {
+        "id": "REQ-17",
+        "summary": "Create backend APIs and stable storage needed to persist bulk WhatsApp templates per user, and expose them through the generated frontend actor bindings so the frontend can list/create/update/delete templates.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-18",
+        "summary": "Make app data persistent across canister upgrades/redeploys by implementing upgrade-safe (stable) persistence for all existing core data: access control state, user profiles, classes/sections, students, and attendance records, so data is not lost when a draft is rebuilt/upgraded.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-19",
+        "summary": "Add clear in-app messaging (English strings via i18n keys) explaining the limitation that data persistence requires the same canister to be upgraded; if an entire draft environment is deleted by the platform, the app cannot retain data inside that deleted canister.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/i18n/translations.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "frontend/src/i18n/translations.ts"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/attendance/AttendanceRoster.tsx",
+    "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+    "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/i18n/translations.ts",
+    "frontend/src/pages/StudentsPage.tsx",
+    "frontend/src/utils/validation.ts",
+    "frontend/src/utils/whatsapp.ts",
+    "frontend/src/utils/whatsappTemplates.ts",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

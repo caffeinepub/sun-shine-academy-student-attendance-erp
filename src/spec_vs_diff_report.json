@@ -1,0 +1,76 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-09T07:22:50.022Z",
+  "summary": "Diff adds Bulk WhatsApp UI (dialog + template manager) with common and sequential modes, placeholder substitution utilities, new React Query hooks for template CRUD, entry points from AttendanceRoster and StudentsPage, and introduces backend upgrade migration scaffolding plus a templates data model. However, the backend single-file constraint is violated by adding backend/migration.mo, and key backend persistence/auth/template-API requirements are not fully verifiable from the truncated backend diff.",
+  "missing_requirements": [
+    {
+      "id": "REQ-17",
+      "requirement": "Backend exposes authenticated template APIs to list/save/delete templates per caller, stored per Principal and surviving upgrades, rejecting unauthorized callers consistently.",
+      "reason": "Frontend hooks/components reference actor methods for bulk template CRUD, but the diff summary does not show the corresponding backend public methods or authorization checks; backend/main.mo is truncated before template API implementations.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "requirement": "Make all existing core backend data (access control, profiles, classes/sections, students, attendance) upgrade-stable so it persists across canister upgrades, with migration if needed and no upgrade-time clearing.",
+      "reason": "A migration module was added and backend/main.mo references it, but the diff does not show stable variable declarations or explicit preupgrade/postupgrade logic for persisting existing maps/state; backend/main.mo snippet still shows initialization via Map.empty/initState which would reset state unless made stable elsewhere (not visible due to truncation).",
+      "evidence": [
+        "backend/migration.mo",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "requirement": "Show a non-intrusive in-app note (via i18n keys in English/Hindi) explaining persistence limitations: upgrades keep data only if same canister is upgraded; deleted draft environments lose data.",
+      "reason": "Translations mention new keys for a data persistence note (per the file summary), but the actual UI callout placement/content is not clearly evidenced in the provided truncated component diffs.",
+      "evidence": [
+        "frontend/src/i18n/translations.ts",
+        "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+        "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx"
+      ]
+    },
+    {
+      "requirement": "Backend must remain a single-actor Motoko canister with all logic in backend/main.mo.",
+      "reason": "A new backend file backend/migration.mo was added, moving upgrade/migration logic outside backend/main.mo, violating the stated constraint.",
+      "evidence": [
+        "backend/migration.mo"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Introduced a separate backend migration module file (backend/migration.mo) rather than keeping all backend logic in backend/main.mo.",
+      "reason": "BuildRequest constraint explicitly requires all backend logic in backend/main.mo; adding a new Motoko backend module is outside that constraint.",
+      "evidence": [
+        "backend/migration.mo",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "description": "Added extra mobile-number helper getInvalidMobileReason and WhatsApp-specific validation helpers beyond the requested bulk messaging/template/persistence features.",
+      "reason": "Not explicitly requested in REQ-15..REQ-19; appears as additional utility functionality.",
+      "evidence": [
+        "frontend/src/utils/validation.ts"
+      ]
+    }
+  ],
+  "confidence": 0.58,
+  "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/components/attendance/AttendanceRoster.tsx",
+    "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+    "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/i18n/translations.ts",
+    "frontend/src/pages/StudentsPage.tsx",
+    "frontend/src/utils/validation.ts",
+    "frontend/src/utils/whatsapp.ts",
+    "frontend/src/utils/whatsappTemplates.ts",
+    "project_state.json"
+  ]
+}

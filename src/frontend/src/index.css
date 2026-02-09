@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --radius: 0.625rem;
+        --background: 0.99 0.01 45;
+        --foreground: 0.25 0.02 30;
+        --card: 1 0 0;
+        --card-foreground: 0.25 0.02 30;
+        --popover: 1 0 0;
+        --popover-foreground: 0.25 0.02 30;
+        --primary: 0.55 0.15 35;
+        --primary-foreground: 0.99 0.01 45;
+        --secondary: 0.96 0.02 45;
+        --secondary-foreground: 0.35 0.05 30;
+        --muted: 0.96 0.02 45;
+        --muted-foreground: 0.55 0.03 35;
+        --accent: 0.92 0.08 40;
+        --accent-foreground: 0.35 0.05 30;
+        --destructive: 0.577 0.245 27.325;
+        --destructive-foreground: 0.985 0 0;
+        --border: 0.90 0.03 40;
+        --input: 0.90 0.03 40;
+        --ring: 0.55 0.15 35;
+        --chart-1: 0.65 0.18 35;
+        --chart-2: 0.60 0.12 25;
+        --chart-3: 0.70 0.15 45;
+        --chart-4: 0.55 0.20 30;
+        --chart-5: 0.75 0.10 50;
+        --sidebar: 0.99 0.01 45;
+        --sidebar-foreground: 0.25 0.02 30;
+        --sidebar-primary: 0.55 0.15 35;
+        --sidebar-primary-foreground: 0.99 0.01 45;
+        --sidebar-accent: 0.96 0.02 45;
+        --sidebar-accent-foreground: 0.35 0.05 30;
+        --sidebar-border: 0.90 0.03 40;
+        --sidebar-ring: 0.55 0.15 35;
+    }
+
+    .dark {
+        --background: 0.20 0.02 30;
+        --foreground: 0.95 0.01 45;
+        --card: 0.25 0.02 30;
+        --card-foreground: 0.95 0.01 45;
+        --popover: 0.25 0.02 30;
+        --popover-foreground: 0.95 0.01 45;
+        --primary: 0.70 0.15 40;
+        --primary-foreground: 0.20 0.02 30;
+        --secondary: 0.30 0.03 35;
+        --secondary-foreground: 0.95 0.01 45;
+        --muted: 0.30 0.03 35;
+        --muted-foreground: 0.65 0.03 40;
+        --accent: 0.40 0.08 35;
+        --accent-foreground: 0.95 0.01 45;
+        --destructive: 0.60 0.20 25;
+        --destructive-foreground: 0.95 0.01 45;
+        --border: 0.35 0.03 35;
+        --input: 0.35 0.03 35;
+        --ring: 0.65 0.12 40;
+        --chart-1: 0.65 0.18 35;
+        --chart-2: 0.60 0.12 25;
+        --chart-3: 0.70 0.15 45;
+        --chart-4: 0.55 0.20 30;
+        --chart-5: 0.75 0.10 50;
+        --sidebar: 0.25 0.02 30;
+        --sidebar-foreground: 0.95 0.01 45;
+        --sidebar-primary: 0.70 0.15 40;
+        --sidebar-primary-foreground: 0.20 0.02 30;
+        --sidebar-accent: 0.30 0.03 35;
+        --sidebar-accent-foreground: 0.95 0.01 45;
+        --sidebar-border: 0.35 0.03 35;
+        --sidebar-ring: 0.65 0.12 40;
+    }
+
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+        font-feature-settings: "rlig" 1, "calt" 1;
+    }
+}
+
+@layer base {
+    /* Mobile-first typography and spacing */
+    html {
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Ensure tap targets are at least 44x44px on mobile */
+    button, a, input, select, textarea {
+        min-height: 44px;
+    }
+
+    /* Safe area padding for mobile devices */
+    @supports (padding: env(safe-area-inset-bottom)) {
+        body {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    }
+}

@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 7,
+  "summary": "Student Attendance ERP for Sun Shine Academy as a mobile-friendly web app with full-access Admin/Teacher login, class/section & student management, attendance marking, reports with export, WhatsApp share-intent notifications, English/Hindi support, and student bulk import from Excel/CSV.",
+  "architectural_notes": [
+    "Project is a mobile-friendly web app (not native).",
+    "Admin and Teacher accounts both have full permissions across the app.",
+    "Sections are not limited to A/B; admin/teacher can add additional sections.",
+    "WhatsApp integration must use OS share intent only (no paid WhatsApp API).",
+    "App must support English and Hindi localization.",
+    "Student import: Excel/CSV columns limited to Name, Roll Number, Parent Mobile; Class/Section chosen manually at import time; invalid/missing/duplicate entries are skipped (no hard-fail).",
+    "Draft builds must use permanent backend persistence so app data is not deleted on draft expiry."
+  ],
+  "known_issues": [],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-implement-internet-identity-login-and-an-in-app-user-profile-that-stores-the-user-s-chosen-display-name-and-user-type-label-admin-or-teacher-both-admin-and-teacher-must-have-identical-full-permissions-throughout-the-app",
+      "title": "Implement Internet Identity login and an in-app user profile that stores the user’s chosen display name and user type label (Admin or Teacher). Both Admin and Teacher must have identical (full) permissions throughout the app.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-backend-data-models-and-crud-apis-for-managing-classes-and-sections-for-sun-shine-academy-sections-must-be-configurable-not-limited-to-a-b",
+      "title": "Add backend data models and CRUD APIs for managing Classes and Sections for Sun Shine Academy. Sections must be configurable (not limited to A/B).",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-student-management-add-list-search-edit-with-fields-student-name-roll-number-class-section-parent-mobile-number-teachers-and-admins-must-both-be-able-to-edit-student-data",
+      "title": "Add student management (add/list/search/edit) with fields: Student Name, Roll Number, Class, Section, Parent Mobile Number. Teachers and Admins must both be able to edit student data.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-attendance-marking-teacher-selects-class-section-and-date-sees-roster-and-can-mark-each-student-present-absent-with-buttons-attendance-must-auto-save-securely-to-the-backend-without-requiring-a-manual-save-step",
+      "title": "Implement attendance marking: teacher selects Class/Section and Date, sees roster, and can mark each student Present/Absent with buttons. Attendance must auto-save securely to the backend without requiring a manual save step.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-attendance-reports-daily-attendance-monthly-attendance-and-class-wise-summary-views-with-the-ability-to-export-reports-as-csv-excel-compatible",
+      "title": "Add attendance reports: Daily attendance, Monthly attendance, and Class-wise summary views with the ability to export reports as CSV (Excel-compatible).",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-whatsapp-messaging-via-phone-share-intent-no-paid-api-generate-the-per-student-message-text-and-provide-a-one-tap-share-button-that-opens-whatsapp-with-the-prefilled-message",
+      "title": "Implement WhatsApp messaging via phone share intent (no paid API): generate the per-student message text and provide a one-tap share button that opens WhatsApp with the prefilled message.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-bilingual-ui-support-english-and-hindi-with-a-language-toggle-all-user-facing-text-across-authentication-profile-classes-sections-students-attendance-reports-and-whatsapp-message-generation-must-be-translated",
+      "title": "Add bilingual UI support (English and Hindi) with a language toggle. All user-facing text across authentication/profile, classes/sections, students, attendance, reports, and WhatsApp message generation must be translated.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-simple-clean-mobile-first-ui-optimized-for-teachers-fast-navigation-large-tap-targets-and-clear-feedback-states-choose-and-apply-a-consistent-visual-theme-not-blue-purple-across-the-app",
+      "title": "Create a simple, clean, mobile-first UI optimized for teachers: fast navigation, large tap targets, and clear feedback states. Choose and apply a consistent visual theme (not blue/purple) across the app.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-lightweight-dashboard-home-screen-for-sun-shine-academy-that-provides-quick-entry-points-to-take-attendance-students-reports-and-classes-sections",
+      "title": "Add a lightweight dashboard/home screen for Sun Shine Academy that provides quick entry points to: Take Attendance, Students, Reports, and Classes/Sections.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-bulk-student-import-flow-on-the-students-page-that-lets-the-user-upload-a-file-exported-from-excel-csv-then-manually-select-the-target-class-and-section-before-importing-students",
+      "title": "Add a bulk student import flow on the Students page that lets the user upload a file exported from Excel (CSV), then manually select the target Class and Section before importing students.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-parse-the-uploaded-csv-and-map-columns-to-student-fields-using-only-these-columns-from-the-file-name-roll-number-parent-mobile-class-and-section-must-come-from-the-manual-selection-in-the-import-ui-not-from-the-file",
+      "title": "Parse the uploaded CSV and map columns to student fields using only these columns from the file: Name, Roll Number, Parent Mobile. Class and Section must come from the manual selection in the import UI, not from the file.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-during-import-skip-invalid-rows-and-import-valid-rows-by-saving-them-to-the-backend-as-students-without-requiring-any-backend-schema-changes",
+      "title": "During import, skip invalid rows and import valid rows by saving them to the backend as students, without requiring any backend schema changes.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-a-lightweight-import-review-and-progress-ux-suitable-for-mobile-show-detected-columns-number-of-rows-and-an-import-progress-indicator-allow-the-user-to-cancel-close-the-dialog-at-any-time",
+      "title": "Provide a lightweight import review and progress UX suitable for mobile: show detected columns, number of rows, and an import progress indicator; allow the user to cancel/close the dialog at any time.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-all-new-user-facing-strings-introduced-for-the-import-feature-are-added-to-the-existing-i18n-translation-maps-english-and-hindi-and-use-translation-keys-in-ui-components",
+      "title": "Ensure all new user-facing strings introduced for the import feature are added to the existing i18n translation maps (English and Hindi), and use translation keys in UI components.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-bulk-whatsapp-messaging-feature-that-supports-1-sending-one-common-message-to-all-parents-and-2-opening-per-student-whatsapp-messages-sequentially-and-make-both-options-available-from-the-attendance-screen-and-the-students-list-screen",
+      "title": "Add a Bulk WhatsApp messaging feature that supports (1) sending one common message to all parents and (2) opening per-student WhatsApp messages sequentially, and make both options available from the Attendance screen and the Students list screen.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-bulk-message-template-system-for-whatsapp-so-the-user-can-create-edit-select-a-template-for-bulk-messaging-the-system-must-support-a-template-for-the-common-message-and-a-template-for-per-student-messages-and-the-user-can-modify-templates-without-code-changes",
+      "title": "Implement a bulk-message template system for WhatsApp so the user can create/edit/select a template for bulk messaging; the system must support a template for the common message and a template for per-student messages, and the user can modify templates without code changes.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-clear-in-app-messaging-english-strings-via-i18n-keys-explaining-the-limitation-that-data-persistence-requires-the-same-canister-to-be-upgraded-if-an-entire-draft-environment-is-deleted-by-the-platform-the-app-cannot-retain-data-inside-that-deleted-canister",
+      "title": "Add clear in-app messaging (English strings via i18n keys) explaining the limitation that data persistence requires the same canister to be upgraded; if an entire draft environment is deleted by the platform, the app cannot retain data inside that deleted canister.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Authentication/login with Admin and Teacher roles (both with full permissions)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Create and manage Classes and Sections (allow adding multiple section options beyond A/B)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Student management: add/edit students (name, roll no, class/section, parent mobile) with teacher editing allowed",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Attendance module: select class and date; mark present/absent; auto-save securely",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Attendance reports: daily, monthly, class-wise summary",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Export attendance reports to Excel/CSV format",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "WhatsApp messaging via phone share intent (no paid API): auto-generate per-student message + one-tap share",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Simple, clean, mobile-friendly UI suitable for teachers; lightweight/free-friendly",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Multi-language support: English and Hindi",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Bulk student import from Excel/CSV with columns Name, Roll Number, Parent Mobile; Class/Section selected manually during import; invalid rows skipped",
+      "reqIds": [],
+      "status": "in_progress"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Add Bulk WhatsApp messaging options (alongside single-student share): (a) send one common message to all parents, and (b) open per-student messages sequentially; available from both Attendance screen and Students list; include a separate editable template system for bulk messages",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Persist data even in Draft builds: students/attendance/etc. should remain permanent and not be removed when a draft expires",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Create backend APIs and stable storage needed to persist bulk WhatsApp templates per user, and expose them through the generated frontend actor bindings so the frontend can list/create/update/delete templates.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "Make app data persistent across canister upgrades/redeploys by implementing upgrade-safe (stable) persistence for all existing core data: access control state, user profiles, classes/sections, students, and attendance records, so data is not lost when a draft is rebuilt/upgraded.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Sun Shine Academy Student Attendance ERP",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

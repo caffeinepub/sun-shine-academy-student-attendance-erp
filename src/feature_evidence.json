@@ -1,0 +1,71 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-add-a-bulk-whatsapp-messaging-feature-that-supports-1-sending-one-common-message-to-all-parents-and-2-opening-per-student-whatsapp-messages-sequentially-and-make-both-options-available-from-the-attendance-screen-and-the-students-list-screen",
+      "featureTitle": "Add a Bulk WhatsApp messaging feature that supports (1) sending one common message to all parents and (2) opening per-student WhatsApp messages sequentially, and make both options available from the Attendance screen and the Students list screen.",
+      "files": [
+        "frontend/src/components/attendance/AttendanceRoster.tsx",
+        "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+        "frontend/src/pages/StudentsPage.tsx",
+        "frontend/src/utils/validation.ts",
+        "frontend/src/utils/whatsapp.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-15"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-a-bulk-message-template-system-for-whatsapp-so-the-user-can-create-edit-select-a-template-for-bulk-messaging-the-system-must-support-a-template-for-the-common-message-and-a-template-for-per-student-messages-and-the-user-can-modify-templates-without-code-changes",
+      "featureTitle": "Implement a bulk-message template system for WhatsApp so the user can create/edit/select a template for bulk messaging; the system must support a template for the common message and a template for per-student messages, and the user can modify templates without code changes.",
+      "files": [
+        "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+        "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/i18n/translations.ts",
+        "frontend/src/utils/whatsappTemplates.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-16"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-clear-in-app-messaging-english-strings-via-i18n-keys-explaining-the-limitation-that-data-persistence-requires-the-same-canister-to-be-upgraded-if-an-entire-draft-environment-is-deleted-by-the-platform-the-app-cannot-retain-data-inside-that-deleted-canister",
+      "featureTitle": "Add clear in-app messaging (English strings via i18n keys) explaining the limitation that data persistence requires the same canister to be upgraded; if an entire draft environment is deleted by the platform, the app cannot retain data inside that deleted canister.",
+      "files": [
+        "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+        "frontend/src/i18n/translations.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-19"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

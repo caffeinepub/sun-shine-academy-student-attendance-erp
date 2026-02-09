@@ -1,0 +1,105 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Bulk WhatsApp messaging with user-managed templates (frontend wiring, i18n, and sequential flow)",
+  "requirements": [
+    {
+      "id": "REQ-15",
+      "summary": "Add Bulk WhatsApp entry points on Attendance and Students screens with common-message and sequential per-student WhatsApp deep-link flows, including skipped-number summary.",
+      "acceptanceCriteria": [
+        "On AttendancePage (via AttendanceRoster) there is a clear Bulk WhatsApp entry point that is available when a class/section roster is visible.",
+        "On StudentsPage there is a clear Bulk WhatsApp entry point that applies to the currently filtered student list (e.g., by class/search).",
+        "Bulk mode includes an option to send a single common message to all parents (see REQ-16 for message/template handling).",
+        "Bulk mode includes an option to open per-student messages in a sequence, starting from the first eligible student and allowing the user to proceed student-by-student until completion.",
+        "Students with missing/invalid parent mobile numbers are automatically skipped and are shown in a summary (count and optionally list) so the user knows who was excluded.",
+        "The feature uses WhatsApp deep links (wa.me) consistent with the existing single-student share behavior."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "operation": "create",
+          "description": "Create a reusable Bulk WhatsApp dialog component that supports (1) common-message mode (generates wa.me links for all eligible parents) and (2) sequential per-student mode (opens one wa.me link at a time with Next/Previous/Done), validates/skips invalid numbers, and shows an excluded/summary panel. Use existing shadcn-ui dialog/alert/callout-style building blocks from frontend/src/components/ui (Verify the component's usage instructions before implementing.)"
+        },
+        {
+          "path": "frontend/src/components/attendance/AttendanceRoster.tsx",
+          "operation": "modify",
+          "description": "Add a clear “Bulk WhatsApp” entry point in the roster header (visible whenever the roster is rendered) that opens BulkWhatsAppDialog with the roster students and attendance context (date and each student’s present/absent status when available). Wire dialog open/close state and pass necessary props."
+        },
+        {
+          "path": "frontend/src/pages/StudentsPage.tsx",
+          "operation": "modify",
+          "description": "Add a clear “Bulk WhatsApp” entry point that applies to the currently filtered student list (based on search/filterClass). Wire it to open BulkWhatsAppDialog and pass the filteredStudents list (without attendance status). Ensure the entry point is placed alongside existing page actions and is not shown as an orphan control."
+        },
+        {
+          "path": "frontend/src/utils/whatsapp.ts",
+          "operation": "modify",
+          "description": "Extend WhatsApp utilities to support bulk flows without breaking existing single-student behavior: add helper(s) to build wa.me URLs for provided mobile/message pairs and/or a safe wrapper that reuses normalizeMobileNumber + encodeURIComponent; keep existing generateWhatsAppMessage/generateWhatsAppUrl working as-is."
+        },
+        {
+          "path": "frontend/src/utils/validation.ts",
+          "operation": "modify",
+          "description": "Add any small helper needed by bulk flows (e.g., extracting/normalizing displayable mobile or returning a reason for invalid) while preserving validateMobileNumber/normalizeMobileNumber behavior used by existing single-student WhatsApp sharing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "summary": "Implement a UI-driven bulk WhatsApp template manager (create/edit/select/delete) with placeholder documentation and message substitution, persisted via existing backend actor methods, with i18n coverage.",
+      "acceptanceCriteria": [
+        "A UI exists to manage bulk WhatsApp templates (at minimum: create a new template, edit an existing template, select an active template, and delete a template with confirmation).",
+        "There are two template categories/types available: (a) Common message (one message for all) and (b) Per-student message (used in the sequential flow).",
+        "Templates support placeholder variables, documented in the UI, and the system correctly substitutes them when generating messages. Minimum placeholders to support: {studentName}, {rollNumber}, {className}, {section}. (If date/status are available in context, also support {date} and {status}.)",
+        "Templates are persisted per logged-in user in the backend so they are available on any device after login.",
+        "If the user has no templates yet, the UI shows at least one sensible default template for each type that the user can edit.",
+        "All new user-facing strings introduced for bulk messaging/template management are added to the existing i18n maps (English and Hindi) and referenced via translation keys in UI components."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add React Query hooks for bulk WhatsApp templates using the existing actor bindings: list templates, create, update, delete, and optionally fetch-by-id. Ensure cache invalidation and user-friendly errors are handled consistently with existing hooks (no changes to immutable hook files)."
+        },
+        {
+          "path": "frontend/src/utils/whatsappTemplates.ts",
+          "operation": "create",
+          "description": "Implement template placeholder substitution utilities for bulk WhatsApp messaging: parse and replace {studentName}, {rollNumber}, {className}, {section}, and conditionally {date}/{status} when provided by context. Provide a small helper to generate default templates for “Common message” and “Per-student message” types."
+        },
+        {
+          "path": "frontend/src/components/whatsapp/BulkWhatsAppTemplateManager.tsx",
+          "operation": "create",
+          "description": "Create a template management UI component used inside BulkWhatsAppDialog: list templates, select an active template, create new, edit existing, and delete with confirmation. Include inline documentation of supported placeholders and a live preview for a sample student/context. Use shadcn-ui table/forms/dialog/alert components from frontend/src/components/ui (Verify the component's usage instructions before implementing.)"
+        },
+        {
+          "path": "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "operation": "modify",
+          "description": "Integrate template selection and editing into the bulk dialog: allow choosing which template to use for common-message mode and which template to use for per-student sequential mode (two categories). If no templates exist, prefill create/edit form with sensible defaults (editable before saving) and persist them via template create. Store the user’s current “active” selection locally (e.g., localStorage) to satisfy “select active template” without requiring backend schema changes."
+        },
+        {
+          "path": "frontend/src/i18n/translations.ts",
+          "operation": "modify",
+          "description": "Add new translation keys (English and Hindi) for bulk WhatsApp: entry point labels, dialog titles, mode labels (common/sequential), template manager strings (create/edit/delete/confirm/select active), placeholder help text, preview labels, skipped/invalid summary labels, and any new validation messages. Ensure all new UI strings are referenced via t('...') keys only."
+        }
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "summary": "Add a non-intrusive in-app i18n note explaining upgrade persistence vs full environment deletion near bulk messaging/template UI.",
+      "acceptanceCriteria": [
+        "The bulk messaging/template screens and/or an appropriate settings/help area includes a short, clear note about upgrade persistence vs. environment deletion, using translation keys (English and Hindi available).",
+        "The note does not block primary workflows and is displayed in a non-intrusive way (e.g., an info callout)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/whatsapp/BulkWhatsAppDialog.tsx",
+          "operation": "modify",
+          "description": "Add a small, non-blocking info callout in the bulk WhatsApp dialog (and/or template manager area) explaining that data persists across upgrades only when upgrading the same canister, but cannot survive deletion of the entire draft environment. Use existing shadcn-ui alert/callout primitives from frontend/src/components/ui (Verify the component's usage instructions before implementing.)"
+        },
+        {
+          "path": "frontend/src/i18n/translations.ts",
+          "operation": "modify",
+          "description": "Add i18n keys (English and Hindi) for the persistence limitation note text used in the bulk WhatsApp/template UI, and ensure the UI references it via translation keys."
+        }
+      ]
+    }
+  ]
+}
